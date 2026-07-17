@@ -1,0 +1,916 @@
+{% extends "base.html" %}
+
+{% block title %}Исследователь Эмбедингов - Векторная Лаборатория{% endblock %}
+
+{% block help_content %}
+<h4>🧬 Что такое векторные эмбединги?</h4>
+<p><strong>Word embeddings</strong> (векторные представления слов) — это способ представления слов в виде многомерных числовых векторов.</p>
+
+<h4>📐 Как это работает?</h4>
+<ul>
+    <li>Каждое слово кодируется в виде вектора из <strong>300 чисел</strong></li>
+    <li>Эти числа "захватывают" смысл слова</li>
+    <li>Похожие по смыслу слова имеют похожие векторы</li>
+    <li>Можно выполнять математические операции (сложение, вычитание)</li>
+</ul>
+
+<h4>🔬 Как вычисляют эмбединги?</h4>
+<ol>
+    <li><strong>Обучение на текстах:</strong> Модель обучается на огромном корпусе текстов (миллиарды слов)</li>
+    <li><strong>Контекстное окно:</strong> Алгоритм анализирует, какие слова часто встречаются рядом</li>
+    <li><strong>Word2Vec:</strong> Нейронная сеть учится предсказывать соседние слова</li>
+    <li><strong>Результат:</strong> Каждое слово получает уникальный вектор, отражающий его употребление</li>
+</ol>
+
+<h4>🎯 Что делает эта страница?</h4>
+<ul>
+    <li><strong>Слово → Вектор:</strong> Вводите слово и видите его 300-мерный вектор</li>
+    <li><strong>Вектор → Слово:</strong> Редактируете вектор и находите ближайшее слово</li>
+    <li><strong>Экспериментируйте:</strong> Меняйте отдельные числа и смотрите, как меняется смысл</li>
+</ul>
+
+<div class="tip">
+    <strong>💡 Совет:</strong> Попробуйте изменить несколько чисел в векторе и посмотрите, как изменится слово!
+</div>
+
+<h4>🔢 Пример вектора</h4>
+<p>Слово "кошка" может выглядеть как:</p>
+<code style="display: block; background: #f0f0f0; padding: 10px; border-radius: 4px; font-size: 11px; overflow-x: auto;">
+[0.234, -0.456, 0.123, 0.789, -0.234, ... 295 чисел ... 0.345]
+</code>
+{% endblock %}
+
+{% block content %}
+<div class="embeddings-page">
+    <div class="embeddings-container">
+        <!-- Explanation Section -->
+        <div class="explanation-section">
+            <h2>🧬 Исследователь Векторных Эмбедингов</h2>
+            <p class="subtitle">Изучите, как слова представляются в виде 300-мерных векторов</p>
+
+            <div class="info-box">
+                <h3>Что такое Word Embeddings?</h3>
+                <p><strong>Word embeddings</strong> — это математическое представление слов в виде векторов (массивов чисел).</p>
+                <p>Модель <strong>Word2Vec</strong> обучается на огромном корпусе русских текстов и кодирует каждое слово как вектор из <strong>300 чисел</strong>.</p>
+
+                <details style="margin-top: 15px;">
+                    <summary style="cursor: pointer; font-weight: bold; color: #2c3e50;">🔍 Подробнее о процессе обучения →</summary>
+                    <div style="padding: 15px; background: #f9f9f9; margin-top: 10px; border-radius: 8px;">
+                        <h4>1. Сбор данных</h4>
+                        <p>Модель обучается на миллиардах слов из русских текстов (книги, статьи, интернет)</p>
+
+                        <h4>2. Контекстное окно</h4>
+                        <p>Алгоритм смотрит на каждое слово и его соседей (обычно ±5 слов)</p>
+                        <p>Пример: "<em>маленькая <strong>кошка</strong> мяукает громко</em>" → модель учится, что "кошка" часто встречается рядом с "маленькая" и "мяукает"</p>
+
+                        <h4>3. Нейронная сеть</h4>
+                        <p>Сеть учится предсказывать соседние слова по центральному слову (или наоборот)</p>
+                        <p>В процессе обучения веса сети становятся векторами слов</p>
+
+                        <h4>4. Результат</h4>
+                        <p>Каждое слово получает вектор из 300 чисел, который "захватывает" его смысл и употребление</p>
+                        <p>Похожие слова (например, "кошка" и "кот") получают близкие векторы</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- Main Conversion Section -->
+        <div class="conversion-section-grid">
+            <!-- Left Column: Word Input and Vector -->
+            <div class="left-column">
+                <div class="conversion-box">
+                    <h3>📝 Слово → Вектор</h3>
+                    <p class="description">Введите слово и посмотрите его векторное представление</p>
+
+                    <div class="input-group-large">
+                        <input
+                            type="text"
+                            id="word-input"
+                            placeholder="Введите слово, например: кошка"
+                            class="word-input-large"
+                        />
+                        <button id="get-vector-btn" class="btn-primary-large">Получить вектор →</button>
+                    </div>
+
+                    <div id="word-info" class="word-info" style="display: none;">
+                        <p>Слово: <strong id="current-word"></strong></p>
+                        <p>Размерность: <strong>300</strong></p>
+                    </div>
+                </div>
+
+                <!-- Vector Display -->
+                <div class="vector-display" id="vector-section" style="display: none;">
+                    <div class="vector-header">
+                        <h3>🔢 Вектор (300 чисел)</h3>
+                        <button id="reset-vector-btn" class="reset-btn" title="Сбросить к исходному вектору">↺ Сброс</button>
+                    </div>
+                    <p class="description">Каждое число представляет отдельную "характеристику" слова</p>
+                    <div id="vector-grid" class="vector-grid"></div>
+                    <p class="hint">💡 Кликните на любое число, чтобы отредактировать его! Слова обновятся автоматически.</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Vector to Words -->
+            <div class="right-column">
+                <div class="conversion-box matches-box">
+                    <h3>🔍 Вектор → Слово</h3>
+                    <p class="description">Ближайшие слова к текущему вектору</p>
+
+                    <div id="matches-section" class="matches-section" style="display: none;">
+                        <h4>Топ-5 ближайших слов:</h4>
+                        <div id="matches-list" class="matches-list"></div>
+                    </div>
+
+                    <div id="no-vector-message" class="no-vector-message">
+                        <p>👆 Введите слово или отредактируйте вектор слева, чтобы увидеть ближайшие слова</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Example Section -->
+        <div class="example-section">
+            <h3>💡 Попробуйте это</h3>
+            <div class="example-buttons">
+                <button class="example-btn" data-word="кошка">кошка</button>
+                <button class="example-btn" data-word="компьютер">компьютер</button>
+                <button class="example-btn" data-word="красивый">красивый</button>
+                <button class="example-btn" data-word="россия">россия</button>
+                <button class="example-btn" data-word="думать">думать</button>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Загрузка...</p>
+        </div>
+
+        <!-- Error Display -->
+        <div id="error-message" class="error-message" style="display: none;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    background: #f5f5f5;
+    overflow-y: auto !important;
+}
+
+.container {
+    max-width: 100%;
+    overflow: visible;
+}
+
+.embeddings-page {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: 100vh;
+}
+
+.embeddings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding-bottom: 50px;
+}
+
+.explanation-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.explanation-section h2 {
+    margin: 0 0 10px 0;
+    font-size: 32px;
+}
+
+.subtitle {
+    margin: 0 0 30px 0;
+    opacity: 0.9;
+    font-size: 18px;
+}
+
+.info-box {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 25px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.info-box h3 {
+    margin-top: 0;
+    font-size: 24px;
+}
+
+.info-box p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.info-box details {
+    margin-top: 15px;
+}
+
+.info-box details summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+}
+
+.info-box details div {
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.95);
+    margin-top: 10px;
+    border-radius: 8px;
+    color: #2c3e50;
+}
+
+.info-box details div h4 {
+    color: #2c3e50;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.info-box details div h4:first-child {
+    margin-top: 0;
+}
+
+.info-box details div p {
+    color: #2c3e50;
+}
+
+.info-box details div em {
+    color: #7f8c8d;
+}
+
+.conversion-section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.left-column, .right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.matches-box {
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+.no-vector-message {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.no-vector-message p {
+    color: #95a5a6;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.conversion-box {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    color: #2c3e50;
+}
+
+.conversion-box h3 {
+    margin-top: 0;
+    color: #2c3e50;
+    font-size: 24px;
+}
+
+.conversion-box p {
+    color: #2c3e50;
+}
+
+.description {
+    color: #7f8c8d;
+    margin-bottom: 20px;
+}
+
+.input-group-large {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.word-input-large {
+    flex: 1;
+    padding: 18px 24px;
+    font-size: 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: all 0.3s;
+    color: #2c3e50;
+    background: white;
+}
+
+.word-input-large::placeholder {
+    color: #95a5a6;
+}
+
+.word-input-large:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-primary-large {
+    padding: 18px 36px;
+    font-size: 18px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+
+.btn-primary-large:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary-large:active {
+    transform: translateY(0);
+}
+
+.btn-secondary-large {
+    width: 100%;
+    padding: 18px 36px;
+    font-size: 18px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-secondary-large:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+}
+
+.btn-secondary-large:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.word-info {
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-top: 15px;
+    color: #2c3e50;
+}
+
+.word-info p {
+    margin: 5px 0;
+    color: #2c3e50;
+}
+
+.word-info strong {
+    color: #667eea;
+}
+
+.vector-display {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    color: #2c3e50;
+}
+
+.vector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.vector-display h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.vector-display p {
+    color: #2c3e50;
+}
+
+.reset-btn {
+    padding: 8px 16px;
+    background: #ecf0f1;
+    border: 2px solid #bdc3c7;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c3e50;
+    transition: all 0.2s;
+}
+
+.reset-btn:hover {
+    background: #3498db;
+    color: white;
+    border-color: #3498db;
+    transform: translateY(-1px);
+}
+
+.vector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 8px;
+    margin: 20px 0;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 2px solid #e0e0e0;
+}
+
+.vector-input-wrapper {
+    position: relative;
+}
+
+.vector-input {
+    width: 100%;
+    padding: 6px 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    text-align: center;
+    background: white;
+    color: #2c3e50;
+    transition: all 0.2s;
+}
+
+.vector-input:hover {
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+}
+
+.vector-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.vector-input.modified {
+    background: #fff3cd;
+    border-color: #ffc107;
+    font-weight: 600;
+}
+
+.vector-input-label {
+    position: absolute;
+    top: -8px;
+    left: 2px;
+    font-size: 9px;
+    color: #95a5a6;
+    background: white;
+    padding: 0 2px;
+    border-radius: 2px;
+}
+
+.hint {
+    color: #7f8c8d;
+    font-style: italic;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.matches-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    color: #2c3e50;
+}
+
+.matches-section h4 {
+    margin-top: 0;
+    color: #2c3e50;
+}
+
+.matches-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.match-item {
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.match-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.match-word {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.match-similarity {
+    color: #7f8c8d;
+    font-size: 14px;
+}
+
+.example-section {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    color: #2c3e50;
+}
+
+.example-section h3 {
+    margin-top: 0;
+    color: #2c3e50;
+}
+
+.example-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.example-btn {
+    padding: 12px 24px;
+    background: #ecf0f1;
+    border: 2px solid #bdc3c7;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s;
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.example-btn:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+    transform: translateY(-2px);
+}
+
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: #2c3e50;
+}
+
+.loading p {
+    color: #2c3e50;
+    margin-top: 10px;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.error-message {
+    padding: 20px;
+    background: #e74c3c;
+    color: white;
+    border-radius: 8px;
+    margin-top: 20px;
+    font-weight: 600;
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+    .conversion-section-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .matches-box {
+        min-height: 300px;
+    }
+
+    .vector-grid {
+        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .embeddings-page {
+        padding: 10px;
+    }
+
+    .explanation-section {
+        padding: 20px;
+    }
+
+    .explanation-section h2 {
+        font-size: 24px;
+    }
+
+    .subtitle {
+        font-size: 16px;
+    }
+
+    .input-group-large {
+        flex-direction: column;
+    }
+
+    .btn-primary-large {
+        width: 100%;
+    }
+
+    .example-buttons {
+        flex-direction: column;
+    }
+
+    .example-btn {
+        width: 100%;
+    }
+
+    .vector-grid {
+        grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+        gap: 6px;
+    }
+
+    .vector-input {
+        font-size: 10px;
+        padding: 4px 2px;
+    }
+
+    .vector-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .reset-btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentVector = null;
+let originalVector = null;
+let debounceTimer = null;
+
+// Create vector grid with 300 input fields
+function createVectorGrid(vector) {
+    const grid = document.getElementById('vector-grid');
+    grid.innerHTML = '';
+
+    vector.forEach((value, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'vector-input-wrapper';
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.step = '0.000001';
+        input.className = 'vector-input';
+        input.value = value.toFixed(6);
+        input.dataset.index = index;
+        input.dataset.original = value.toFixed(6);
+
+        // Add input event for auto-update
+        input.addEventListener('input', (e) => {
+            const currentVal = parseFloat(e.target.value);
+            const originalVal = parseFloat(e.target.dataset.original);
+
+            // Mark as modified if different from original
+            if (Math.abs(currentVal - originalVal) > 0.000001) {
+                e.target.classList.add('modified');
+            } else {
+                e.target.classList.remove('modified');
+            }
+
+            debouncedFindWords();
+        });
+
+        // Show index on hover
+        input.title = `Измерение ${index}`;
+
+        wrapper.appendChild(input);
+        grid.appendChild(wrapper);
+    });
+}
+
+// Get current vector from all inputs
+function getCurrentVector() {
+    const inputs = document.querySelectorAll('.vector-input');
+    const vector = Array.from(inputs).map(input => parseFloat(input.value));
+
+    if (vector.some(n => isNaN(n))) {
+        throw new Error('Vector contains invalid numbers');
+    }
+
+    return vector;
+}
+
+// Reset vector to original
+function resetVector() {
+    if (!originalVector) return;
+
+    const inputs = document.querySelectorAll('.vector-input');
+    inputs.forEach((input, index) => {
+        input.value = originalVector[index].toFixed(6);
+        input.classList.remove('modified');
+    });
+
+    debouncedFindWords();
+}
+
+// Show/hide loading
+function setLoading(show) {
+    document.getElementById('loading').style.display = show ? 'block' : 'none';
+}
+
+// Show error
+function showError(message) {
+    const errorEl = document.getElementById('error-message');
+    errorEl.textContent = message;
+    errorEl.style.display = 'block';
+    setTimeout(() => {
+        errorEl.style.display = 'none';
+    }, 5000);
+}
+
+// Get vector for word
+async function getVectorForWord(word) {
+    setLoading(true);
+    try {
+        const response = await fetch(`/api/embedding/${encodeURIComponent(word)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Failed to get vector');
+        }
+
+        currentVector = data.vector;
+        originalVector = [...data.vector]; // Store original for reset
+
+        // Display word info
+        document.getElementById('current-word').textContent = data.word;
+        document.getElementById('word-info').style.display = 'block';
+
+        // Create vector grid
+        createVectorGrid(data.vector);
+        document.getElementById('vector-section').style.display = 'block';
+
+        // Automatically find words from vector
+        await findWordsFromVector();
+    } catch (error) {
+        showError(error.message);
+    } finally {
+        setLoading(false);
+    }
+}
+
+// Find words from vector
+async function findWordsFromVector() {
+    // Don't show loading spinner for auto-updates, only for initial load
+    const isInitialLoad = document.getElementById('matches-section').style.display === 'none';
+
+    if (isInitialLoad) {
+        setLoading(true);
+    }
+
+    try {
+        // Get vector from input fields
+        const vector = getCurrentVector();
+
+        const response = await fetch('/api/vector_to_word', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                vector: vector,
+                top_k: 5
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Failed to find words');
+        }
+
+        // Display matches
+        const matchesList = document.getElementById('matches-list');
+        matchesList.innerHTML = '';
+
+        data.matches.forEach((match, index) => {
+            const matchItem = document.createElement('div');
+            matchItem.className = 'match-item';
+            matchItem.innerHTML = `
+                <div class="match-word">#${index + 1}: ${match.word}</div>
+                <div class="match-similarity">Сходство: ${(match.similarity * 100).toFixed(2)}%</div>
+            `;
+            matchesList.appendChild(matchItem);
+        });
+
+        // Show matches, hide "no vector" message
+        document.getElementById('matches-section').style.display = 'block';
+        document.getElementById('no-vector-message').style.display = 'none';
+    } catch (error) {
+        // On error, show the error but don't hide matches section if it was already visible
+        showError(error.message);
+
+        // If it's a parsing error and matches section is not visible, keep showing the placeholder
+        if (document.getElementById('matches-section').style.display === 'none') {
+            document.getElementById('no-vector-message').style.display = 'flex';
+        }
+    } finally {
+        if (isInitialLoad) {
+            setLoading(false);
+        }
+    }
+}
+
+// Debounced version for auto-update
+function debouncedFindWords() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+        findWordsFromVector();
+    }, 800); // Wait 800ms after user stops typing
+}
+
+// Event listeners
+document.getElementById('get-vector-btn').addEventListener('click', () => {
+    const word = document.getElementById('word-input').value.trim();
+    if (word) {
+        getVectorForWord(word);
+    }
+});
+
+document.getElementById('word-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        const word = e.target.value.trim();
+        if (word) {
+            getVectorForWord(word);
+        }
+    }
+});
+
+// Reset vector button
+document.getElementById('reset-vector-btn').addEventListener('click', resetVector);
+
+// Example buttons
+document.querySelectorAll('.example-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const word = btn.dataset.word;
+        document.getElementById('word-input').value = word;
+        getVectorForWord(word);
+    });
+});
+</script>
+{% endblock %}

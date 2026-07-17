@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Калькулятор слов - Векторная Лаборатория{% endblock %}
+
+{% block help_content %}
+<h4>🧮 Калькулятор слов</h4>
+<p>Выполняет векторные операции над словами. Вводите формулы с операциями сложения (+) и вычитания (-)</p>
+
+<h4>📝 Как использовать</h4>
+<ol>
+    <li>Введите формулу в поле ввода</li>
+    <li>Используйте <code>+</code> для сложения и <code>-</code> для вычитания</li>
+    <li>Нажмите "Вычислить" или <kbd>Enter</kbd></li>
+    <li>Или выберите готовый пример</li>
+</ol>
+
+<h4>🎯 Классические примеры</h4>
+<div class="tip">
+    <strong>Король - Мужчина + Женщина = ?</strong><br>
+    Результат: "королева"<br>
+    <em>Векторная математика улавливает гендерные отношения</em>
+</div>
+
+<div class="tip" style="margin-top: 10px;">
+    <strong>Москва - Россия + Франция = ?</strong><br>
+    Результат: "париж"<br>
+    <em>Модель знает отношения "столица-страна"</em>
+</div>
+
+<h4>💡 Как это работает</h4>
+<p>Калькулятор выполняет арифметические операции с векторами слов:</p>
+<ul>
+    <li>Каждое слово представлено вектором в 300-мерном пространстве</li>
+    <li>Операции выполняются покомпонентно</li>
+    <li>Результат — слова, ближайшие к получившемуся вектору</li>
+</ul>
+
+<h4>🎨 3D Визуализация</h4>
+<p>Все слова из формулы и результаты отображаются разными цветами в 3D пространстве.</p>
+
+<h4>📊 Таблица результатов</h4>
+<p>Показывает топ-5 наиболее подходящих слов с их оценками сходства.</p>
+{% endblock %}
+
+{% block content %}
+<!-- Fullscreen 3D Canvas -->
+<div id="canvas-3d"></div>
+
+<!-- Floating Control Panel -->
+<div class="page-layout">
+    <div class="controls-panel">
+        <h2>🧮 Калькулятор слов</h2>
+
+        <p class="formula-hint">Введите формулу со словами, используя + и -</p>
+
+        <div class="analogy-examples">
+            <h3>Примеры:</h3>
+            <button class="example-btn" data-formula="король - мужчина + женщина">
+                👑 король - мужчина + женщина
+            </button>
+            <button class="example-btn" data-formula="москва - россия + франция">
+                🏛 москва - россия + франция
+            </button>
+            <button class="example-btn" data-formula="кошка - кот + пес">
+                🐱 кошка - кот + пес
+            </button>
+        </div>
+
+        <div class="input-group">
+            <label for="formula-input">Формула:</label>
+            <input type="text" id="formula-input" placeholder="например: король - мужчина + женщина" style="font-size: 1.1em;" />
+        </div>
+
+        <button id="calculate-btn" class="btn-primary">Вычислить</button>
+
+        <div id="results-panel" class="results-panel">
+            <p class="hint">Введите формулу или выберите пример</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/analogy-page.js') }}"></script>
+{% endblock %}

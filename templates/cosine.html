@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Косинусное расстояние - Векторная Лаборатория{% endblock %}
+
+{% block help_content %}
+<h4>📐 Косинусное расстояние</h4>
+<p>Измеряет угол между двумя векторами слов, показывая их семантическое сходство.</p>
+
+<h4>📝 Как использовать</h4>
+<ol>
+    <li>Введите первое слово</li>
+    <li>Введите второе слово</li>
+    <li>Нажмите "Вычислить" или <kbd>Enter</kbd></li>
+    <li>Изучите числовой результат и визуализацию</li>
+</ol>
+
+<h4>📊 Понимание результатов</h4>
+<p><strong>Косинусное сходство</strong> — число от -1 до 1:</p>
+<ul>
+    <li><strong>1</strong> — идентичные векторы (абсолютное сходство)</li>
+    <li><strong>0.6-0.8</strong> — высокое сходство (близкие по смыслу)</li>
+    <li><strong>0.3-0.6</strong> — умеренное сходство</li>
+    <li><strong>0</strong> — ортогональные векторы (нет сходства)</li>
+    <li><strong>-1</strong> — противоположные векторы</li>
+</ul>
+
+<div class="tip">
+    <strong>💡 Примеры для сравнения:</strong>
+    <ul style="margin-top: 10px;">
+        <li>"кошка" и "собака" — высокое сходство</li>
+        <li>"человек" и "женщина" — высокое сходство</li>
+        <li>"дом" и "автомобиль" — низкое сходство</li>
+    </ul>
+</div>
+
+<h4>🎨 3D Визуализация</h4>
+<p>Два слова отображаются разными цветами. Чем ближе они в пространстве, тем выше сходство.</p>
+{% endblock %}
+
+{% block content %}
+<!-- Fullscreen 3D Canvas -->
+<div id="canvas-3d"></div>
+
+<!-- Floating Control Panel -->
+<div class="page-layout">
+    <div class="controls-panel">
+        <h2>📐 Косинусное расстояние</h2>
+
+        <div class="input-group">
+            <label for="word1-input">Слово 1:</label>
+            <input type="text" id="word1-input" placeholder="например: кошка" />
+        </div>
+
+        <div class="input-group">
+            <label for="word2-input">Слово 2:</label>
+            <input type="text" id="word2-input" placeholder="например: собака" />
+        </div>
+
+        <button id="calculate-btn" class="btn-primary">Вычислить</button>
+
+        <div id="results-panel" class="results-panel">
+            <p class="hint">Введите два слова для сравнения</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/cosine-page.js') }}"></script>
+{% endblock %}

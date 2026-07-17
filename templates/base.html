@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Векторная Лаборатория Слов{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧮 ВЕКТОРНАЯ ЛАБОРАТОРИЯ СЛОВ</h1>
+            <p>Интерактивная игра для изучения word embeddings</p>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="/similar" class="nav-link">🔍 Похожие слова</a>
+                <a href="/cosine" class="nav-link">📐 Косинусное расстояние</a>
+                <a href="/analogy" class="nav-link">Калькулятор слов</a>
+                <a href="/game" class="nav-link">⚗️ Алхимик</a>
+                <a href="/embeddings" class="nav-link">🧬 Исследователь Эмбедингов</a>
+            </nav>
+        </header>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Clear All Button -->
+    <button id="clear-all-words-btn" class="clear-all-button" title="Очистить все слова из 3D пространства">
+        <span class="clear-icon">×</span>
+    </button>
+
+    <!-- Help Button -->
+    <button id="help-button" class="help-button" title="Помощь и инструкции">
+        <span class="help-icon">?</span>
+    </button>
+
+    <!-- Help Panel -->
+    <div id="help-panel" class="help-panel">
+        <div class="help-header">
+            <h3>📖 СПРАВКА</h3>
+            <button id="close-help" class="close-help">&times;</button>
+        </div>
+        <div class="help-content">
+            {% block help_content %}
+            <h4>Добро пожаловать!</h4>
+            <p>Выберите один из режимов в навигации выше для начала работы.</p>
+            {% endblock %}
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="help-overlay" class="help-overlay"></div>
+
+    <!-- Three.js ES Module -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <!-- Help Panel Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const helpButton = document.getElementById('help-button');
+            const helpPanel = document.getElementById('help-panel');
+            const helpOverlay = document.getElementById('help-overlay');
+            const closeHelp = document.getElementById('close-help');
+
+            function openHelp() {
+                helpPanel.classList.add('active');
+                helpOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeHelpPanel() {
+                helpPanel.classList.remove('active');
+                helpOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            helpButton.addEventListener('click', openHelp);
+            closeHelp.addEventListener('click', closeHelpPanel);
+            helpOverlay.addEventListener('click', closeHelpPanel);
+
+            // ESC key to close
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && helpPanel.classList.contains('active')) {
+                    closeHelpPanel();
+                }
+            });
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

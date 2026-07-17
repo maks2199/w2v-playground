@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Векторная Лаборатория Слов</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Векторная Лаборатория Слов</h1>
+            <p>Интерактивная игра для изучения word embeddings (векторных представлений слов)</p>
+        </header>
+
+        <div class="controls-panel">
+            <!-- Educational Section -->
+            <div class="control-section educational">
+                <h3>📚 Что такое векторы слов?</h3>
+                <div class="edu-content">
+                    <p><strong>Word embeddings</strong> — это представление слов в виде векторов (списков чисел).</p>
+                    <p>Слова с похожими значениями имеют похожие векторы. Например, "кошка" и "кот" будут близко в пространстве.</p>
+                    <details>
+                        <summary>Подробнее о косинусном расстоянии →</summary>
+                        <p><strong>Косинусное сходство</strong> измеряет угол между векторами (от -1 до 1):</p>
+                        <ul>
+                            <li>1 = идентичные векторы</li>
+                            <li>0 = перпендикулярные</li>
+                            <li>-1 = противоположные</li>
+                        </ul>
+                        <p>Близкие по смыслу слова имеют косинусное сходство ~0.6-0.8</p>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Find Similar Words -->
+            <div class="control-section">
+                <h3>🔍 Найти похожие слова</h3>
+                <div class="similar-controls">
+                    <input type="text" id="similar-word-input" placeholder="Введите слово (напр. 'кошка')">
+                    <button id="find-similar-btn">Найти похожие</button>
+                </div>
+                <div id="similar-results" class="results-box"></div>
+            </div>
+
+            <!-- Cosine Distance -->
+            <div class="control-section">
+                <h3>📐 Косинусное расстояние</h3>
+                <div class="cosine-controls">
+                    <input type="text" id="cosine-word1" placeholder="Слово 1">
+                    <span class="separator">↔</span>
+                    <input type="text" id="cosine-word2" placeholder="Слово 2">
+                    <button id="calculate-cosine-btn">Вычислить</button>
+                </div>
+                <div id="cosine-result" class="results-box"></div>
+            </div>
+
+            <!-- Analogies -->
+            <div class="control-section">
+                <h3>🧮 Аналогии (король - мужчина + женщина = ?)</h3>
+                <div class="analogy-examples">
+                    <button class="example-btn" data-analogy="мужчина,король,женщина">👑 король - мужчина + женщина</button>
+                    <button class="example-btn" data-analogy="россия,москва,франция">🏛 Москва - Россия + Франция</button>
+                    <button class="example-btn" data-analogy="кот,кошка,пес">🐱 кошка - кот + пес</button>
+                </div>
+                <div class="analogy-custom">
+                    <input type="text" id="analogy-a" placeholder="a (что убираем)">
+                    <input type="text" id="analogy-b" placeholder="b (от чего)">
+                    <input type="text" id="analogy-c" placeholder="c (что добавляем)">
+                    <button id="solve-analogy-btn">Решить</button>
+                    <div class="formula-hint">Формула: b - a + c = ?</div>
+                </div>
+                <div id="analogy-result" class="results-box"></div>
+            </div>
+
+            <!-- Search Words -->
+            <div class="control-section">
+                <h3>🔎 Поиск слов</h3>
+                <input type="text" id="search-input" placeholder="Найти слово на холсте...">
+            </div>
+
+            <!-- Interactive Instructions -->
+            <div class="control-section">
+                <h3>🎯 Как играть</h3>
+                <ul class="instructions">
+                    <li>Наведите курсор на холст — увидите ближайшие слова</li>
+                    <li>Кликните на слово — оно выделится</li>
+                    <li>Колесико мыши — зум</li>
+                    <li>Перетаскивайте холст для навигации</li>
+                    <li>Попробуйте аналогии из примеров!</li>
+                </ul>
+            </div>
+
+            <!-- Nearest Words Panel -->
+            <div id="nearest-words-panel" class="control-section">
+                <h3>📍 Ближайшие слова к курсору</h3>
+                <div id="nearest-words-list"></div>
+            </div>
+        </div>
+
+        <div class="visualizations">
+            <div class="canvas-container canvas-2d">
+                <div class="canvas-header">2D Визуализация (PCA)</div>
+                <canvas id="word-canvas"></canvas>
+                <div id="hover-info" class="hover-info"></div>
+                <div class="canvas-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot selected"></span> Выбранное слово
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot nearby"></span> Похожие слова
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot result"></span> Результат операции
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-container canvas-3d">
+                <div class="canvas-header">3D Визуализация векторов</div>
+                <div id="word-canvas-3d"></div>
+                <div class="canvas-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot user-input"></span> Введенные слова
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot synonyms"></span> Синонимы
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot analogies"></span> Результаты аналогий
+                    </div>
+                </div>
+                <div class="controls-3d">
+                    <button id="reset-3d-camera">Сбросить камеру</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/3d-viz.js') }}"></script>
+</body>
+</html>

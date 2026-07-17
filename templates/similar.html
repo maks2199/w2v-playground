@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Похожие слова - Векторная Лаборатория{% endblock %}
+
+{% block help_content %}
+<h4>🔍 Похожие слова</h4>
+<p>Этот режим находит топ-5 слов, наиболее похожих на введенное слово по косинусному сходству.</p>
+
+<h4>📝 Как использовать</h4>
+<ol>
+    <li>Введите слово в поле ввода</li>
+    <li>Нажмите "Найти похожие" или <kbd>Enter</kbd></li>
+    <li>Изучите результаты в панели справа</li>
+    <li>Посмотрите на 3D визуализацию слов</li>
+</ol>
+
+<h4>🎨 3D Визуализация</h4>
+<ul>
+    <li><strong>Цветные сферы</strong> — найденные похожие слова и ваш запрос</li>
+    <li><strong>Подписи</strong> — каждое слово помечено своим цветом</li>
+    <li><strong>Наведение мыши</strong> — выделяет слово черным текстом</li>
+</ul>
+
+<h4>🖱️ Управление 3D</h4>
+<ul>
+    <li><strong>Левая кнопка мыши</strong> — вращение</li>
+    <li><strong>Колесико мыши</strong> — приближение/отдаление</li>
+    <li><strong>Правая кнопка мыши</strong> — перемещение</li>
+</ul>
+
+<div class="tip">
+    <strong>💡 Совет:</strong> Попробуйте слова: "кошка", "человек", "красивый", "быстро".
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Fullscreen 3D Canvas -->
+<div id="canvas-3d"></div>
+
+<!-- Floating Control Panel -->
+<div class="page-layout">
+    <div class="controls-panel">
+        <h2>🔍 Найти похожие слова</h2>
+
+        <div class="input-group">
+            <label for="word-input">Введите слово:</label>
+            <input type="text" id="word-input" placeholder="например: кошка" />
+            <button id="find-btn" class="btn-primary">Найти похожие</button>
+        </div>
+
+        <div id="results-panel" class="results-panel">
+            <p class="hint">Введите слово и нажмите "Найти похожие"</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/similar-page.js') }}"></script>
+{% endblock %}

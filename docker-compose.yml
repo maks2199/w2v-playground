@@ -1,0 +1,31 @@
+services:
+  bienaley:
+    build:
+      context: ../..
+      dockerfile: src/bienaley/Dockerfile
+      platforms:
+        - linux/amd64
+    container_name: bienaley-app
+    platform: linux/amd64
+    ports:
+      - "5002:5002"
+    volumes:
+      # Mount cache directory to persist word embeddings between restarts
+      - word-embeddings-cache:/app/cache
+      # Optional: mount static and templates for development
+      # - ./static:/app/static
+      # - ./templates:/app/templates
+    environment:
+      - FLASK_APP=word_vector_game.py
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  word-embeddings-cache:
+    driver: local
