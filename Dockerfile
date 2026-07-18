@@ -10,8 +10,13 @@ RUN apt-get update
 RUN apt-get install -y --no-install-recommends curl
 
 # Install build tools in a separate layer
-RUN apt-get install -y --no-install-recommends build-essential \
+# Clear the apt cache, use noninteractive mode, and pass the auto-yes flag
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    curl \
+    build-essential \
     && rm -rf /var/lib/apt/lists/*
+
 
 
 # Install uv for faster Python package management
@@ -21,11 +26,14 @@ ENV PATH="/root/.local/bin:/root/.cargo/bin:$PATH"
 # Copy dependency files first for better caching
 COPY pyproject.toml uv.lock ./
 
-# 2. Synchronize all project dependencies natively from your uv.lock file
+# Copy Russian spacy model
+COPY ru_core_news_sm-3.8.0-py3-none-any.whl /app/
+
+# Synchronize all project dependencies from uv.lock file
 RUN uv sync --frozen --no-dev
 
 # Copy application files
-COPY src/bienaley /app/
+COPY . /app/
 
 # Create cache directory for word embeddings
 RUN mkdir -p /app/cache

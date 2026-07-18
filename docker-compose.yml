@@ -1,8 +1,8 @@
 services:
   bienaley:
     build:
-      context: ../..
-      dockerfile: src/bienaley/Dockerfile
+      context: .
+      dockerfile: Dockerfile
       platforms:
         - linux/amd64
     container_name: bienaley-app
