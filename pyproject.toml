@@ -21,6 +21,7 @@ dependencies = [
     "openai>=2.44.0",
     "pandas>=3.0.3",
     "peft>=0.19.1",
+    "playwright>=1.61.0",
     "pymorphy2>=0.9.1",
     "pymupdf>=1.28.0",
     "pymystem3>=0.2.0",

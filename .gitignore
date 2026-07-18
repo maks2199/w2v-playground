@@ -1,4 +1,30 @@
-.vercel
-.env*
+# Python
 .venv
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Environment
+.env*
+
+# Project specific
 cache/
+
+# Deployment
+.vercel
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Screenshots - включены в репозиторий
+!screenshots/*.png
+!screenshots/README.md
