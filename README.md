@@ -115,7 +115,24 @@ Word embeddings — это векторные представления сло�
    cd bienaley
    ```
 
-2. **Установите зависимости**
+2. **Установите uv (если ещё не установлен)**
+
+   macOS/Linux:
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   Windows:
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   Или через pip:
+   ```bash
+   pip install uv
+   ```
+
+3. **Установите зависимости**
 
    Используя uv (рекомендуется):
    ```bash
@@ -127,7 +144,7 @@ Word embeddings — это векторные представления сло�
    pip install -r requirements.txt
    ```
 
-3. **Запустите приложение**
+4. **Запустите приложение**
    ```bash
    uv run python word_vector_game.py
    ```
@@ -137,7 +154,7 @@ Word embeddings — это векторные представления сло�
    python word_vector_game.py
    ```
 
-4. **Откройте браузер**
+5. **Откройте браузер**
 
    Перейдите по адресу: [http://localhost:5002](http://localhost:5002)
 
