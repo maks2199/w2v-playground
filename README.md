@@ -550,7 +550,20 @@ MIT License — см. файл [LICENSE](LICENSE)
 
 ---
 
-## Источники и благодарности
+## 🙏 Благодарности
+
+Проект сделан в рамках [Мастерской анализа текстовых данных](https://letnyayashkola.org/nlp/) в июле 2026 года.
+
+Спасибо кураторам, лекторам и всем участникам мастерской за помощь, поддержку и вдохновение!
+
+Команда:
+
+- Алина Ибрагимова, TG: @br_uh_ly
+- Максим Тачков, TG: @MaksTachkov
+
+---
+
+## Источники
 
 - **RusVectores** — проект по дистрибутивной семантике русского языка
   [https://rusvectores.org/](https://rusvectores.org/)
@@ -560,14 +573,6 @@ MIT License — см. файл [LICENSE](LICENSE)
 
 - **Gensim** — библиотека для работы с word embeddings
   [https://radimrehurek.com/gensim/](https://radimrehurek.com/gensim/)
-
----
-
-## Контакты и поддержка
-
-Если у вас есть вопросы или предложения:
-- Откройте [Issue](https://github.com/yourusername/bienaley/issues)
-- Создайте [Pull Request](https://github.com/yourusername/bienaley/pulls)
 
 ---
 
