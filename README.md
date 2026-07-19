@@ -558,8 +558,8 @@ MIT License — см. файл [LICENSE](LICENSE)
 
 Команда:
 
-- Алина Ибрагимова, TG: @br_uh_ly
-- Максим Тачков, TG: @MaksTachkov
+- Алина Ибрагимова (идея), TG: @br_uh_ly
+- Максим Тачков (идея и реализация), TG: @MaksTachkov
 
 ---
 
